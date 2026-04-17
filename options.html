@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Extension Auditor — Settings</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a12;
+      --bg-surface: #111118;
+      --bg-elevated: #1a1a24;
+      --bg-hover: #22222e;
+      --border: rgba(255, 255, 255, 0.06);
+      --text: #e4e4ef;
+      --text-secondary: #8888a0;
+      --text-dim: #55556a;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --blue: #6366f1;
+      --radius: 12px;
+      --transition: 0.2s ease;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .page-header svg { color: var(--green); }
+
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-header p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ── Settings Sections ── */
+    .settings-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h2 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .section-header p {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* ── Setting Row ── */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      transition: background var(--transition);
+    }
+
+    .setting-row:last-child { border-bottom: none; }
+    .setting-row:hover { background: var(--bg-elevated); }
+
+    .setting-info { flex: 1; min-width: 0; padding-right: 16px; }
+
+    .setting-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .setting-desc {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 1px;
+    }
+
+    /* ── Toggle Switch ── */
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-hover);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      transition: all var(--transition);
+    }
+
+    .toggle input:checked + .toggle-track {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .toggle input:checked + .toggle-track::after {
+      left: 22px;
+      background: white;
+    }
+
+    .toggle input:focus-visible + .toggle-track {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* ── Number Input ── */
+    .input-number {
+      width: 70px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      text-align: center;
+      transition: border-color var(--transition);
+      flex-shrink: 0;
+    }
+
+    .input-number:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    /* ── Buttons ── */
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      border: none;
+      transition: all var(--transition);
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--blue);
+      color: white;
+    }
+
+    .btn-primary:hover { background: #5558e6; }
+    .btn-primary:disabled { opacity: 0.5; cursor: default; }
+
+    .btn-danger {
+      background: var(--red);
+      color: white;
+    }
+
+    .btn-danger:hover { background: #dc2626; }
+
+    .btn-ghost {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { background: var(--bg-hover); color: var(--text); }
+
+    /* ── Status Banner ── */
+    .status-banner {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .status-banner.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    .status-banner.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    /* ── Community Feed Info ── */
+    .feed-info {
+      padding: 12px 20px;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .feed-stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+    }
+
+    .feed-stat-value {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="page-header">
+      <svg viewBox="0 0 24 24" width="32" height="32">
+        <path d="M12 2L3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" fill="currentColor" opacity="0.15"/>
+        <path d="M12 2L3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1>Extension Auditor Settings</h1>
+        <p>Configure monitoring, alerts, and the community threat feed.</p>
+      </div>
+    </div>
+
+    <div id="status-banner" class="status-banner"></div>
+
+    <!-- Monitoring -->
+    <div class="settings-section">
+      <div class="section-header">
+        <h2>Monitoring</h2>
+        <p>Control how the auditor monitors extension behavior</p>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Enable Monitoring</div>
+          <div class="setting-desc">Track network requests and behavior of installed extensions</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="opt-monitoring" checked>
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Baseline Duration (hours)</div>
+          <div class="setting-desc">How long to observe normal behavior before flagging anomalies</div>
+        </div>
+        <input type="number" class="input-number" id="opt-baseline-hours" value="48" min="1" max="168">
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Anomaly Threshold (1–10)</div>
+          <div class="setting-desc">Minimum risk score to trigger an alert. Lower = more sensitive.</div>
+        </div>
+        <input type="number" class="input-number" id="opt-threshold" value="3" min="1" max="10">
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="settings-section">
+      <div class="section-header">
+        <h2>Alerts</h2>
+        <p>Control how you're notified about threats</p>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Chrome Notifications</div>
+          <div class="setting-desc">Show native browser notifications for warnings and threats</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="opt-alerts" checked>
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Community Feed -->
+    <div class="settings-section">
+      <div class="section-header">
+        <h2>Community Threat Feed</h2>
+        <p>Share anonymized behavioral signals to help protect all users</p>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Opt In to Community Feed</div>
+          <div class="setting-desc">Share anonymized domain-only signals (never URLs, content, or identity). Get fleet-wide early warnings.</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="opt-feed">
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+      <div id="feed-info" class="feed-info" style="display:none;">
+        <div class="feed-stat"><span>Sightings (24h)</span><span class="feed-stat-value" id="feed-sightings">–</span></div>
+        <div class="feed-stat"><span>Unique domains</span><span class="feed-stat-value" id="feed-domains">–</span></div>
+        <div class="feed-stat"><span>Known threats</span><span class="feed-stat-value" id="feed-threats">–</span></div>
+        <div class="feed-stat"><span>Last updated</span><span class="feed-stat-value" id="feed-updated">–</span></div>
+      </div>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="settings-section">
+      <div class="section-header">
+        <h2>Advanced</h2>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Reset Baselines</div>
+          <div class="setting-desc">Restart the 48-hour baseline collection for all extensions</div>
+        </div>
+        <button class="btn btn-danger" id="btn-reset-baselines" style="padding:8px 16px;font-size:12px;">Reset</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btn-save">Save Settings</button>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="popup.css">
+  <title>Extension Auditor</title>
+</head>
+<body>
+  <div id="app">
+    <!-- Header with shield -->
+    <header id="header">
+      <div class="header-row">
+        <div class="shield-wrapper">
+          <svg id="shield-icon" viewBox="0 0 24 24" width="32" height="32">
+            <path d="M12 2L3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" fill="currentColor" opacity="0.15"/>
+            <path d="M12 2L3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path id="shield-check" d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path id="shield-warn" d="M12 9v3M12 15h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="hidden"/>
+          </svg>
+        </div>
+        <div class="header-text">
+          <h1>Extension Auditor</h1>
+          <p id="status-text" class="status-text">Loading...</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Summary cards -->
+    <div id="summary" class="summary-row">
+      <div class="summary-card safe">
+        <span class="summary-count" id="safe-count">-</span>
+        <span class="summary-label">Safe</span>
+      </div>
+      <div class="summary-card warning">
+        <span class="summary-count" id="warning-count">-</span>
+        <span class="summary-label">Warning</span>
+      </div>
+      <div class="summary-card danger">
+        <span class="summary-count" id="danger-count">-</span>
+        <span class="summary-label">Danger</span>
+      </div>
+    </div>
+
+    <!-- Baseline progress -->
+    <div id="baseline-bar" class="baseline-bar hidden">
+      <div class="baseline-label">
+        <svg viewBox="0 0 24 24" width="14" height="14">
+          <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Collecting baseline...</span>
+      </div>
+      <div class="progress-track">
+        <div id="baseline-progress" class="progress-fill"></div>
+      </div>
+      <span id="baseline-time" class="baseline-time"></span>
+    </div>
+
+    <!-- Active alerts -->
+    <div id="alerts-section" class="section hidden">
+      <h2 class="section-title">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" fill="none" stroke="currentColor" stroke-width="2"/>
+          <line x1="12" y1="9" x2="12" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="12" y1="17" x2="12.01" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Active Alerts
+      </h2>
+      <div id="alerts-list" class="alerts-list"></div>
+    </div>
+
+    <!-- Extensions list -->
+    <div class="section">
+      <h2 class="section-title">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Monitored Extensions
+      </h2>
+      <div id="extensions-list" class="extensions-list">
+        <div class="loading-skeleton">
+          <div class="skel-row"></div>
+          <div class="skel-row"></div>
+          <div class="skel-row"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer actions -->
+    <footer class="footer">
+      <button id="btn-dashboard" class="btn btn-primary" aria-label="Open full threat dashboard">
+        <svg viewBox="0 0 24 24" width="14" height="14">
+          <rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        Threat Dashboard
+      </button>
+      <button id="btn-refresh" class="btn btn-ghost" aria-label="Refresh extension data">
+        <svg viewBox="0 0 24 24" width="14" height="14">
+          <polyline points="23,4 23,10 17,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

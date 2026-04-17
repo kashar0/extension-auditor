@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="dashboard.css">
+  <title>Extension Auditor — Threat Dashboard</title>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Bar -->
+    <nav class="topbar">
+      <div class="topbar-left">
+        <svg viewBox="0 0 24 24" width="24" height="24" class="logo-shield">
+          <path d="M12 2L3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" fill="currentColor" opacity="0.15"/>
+          <path d="M12 2L3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1>Extension Auditor</h1>
+        <span class="badge" id="version-badge">v1.0</span>
+      </div>
+      <div class="topbar-right">
+        <span id="last-scan" class="scan-time">Last scan: –</span>
+        <button id="btn-scan" class="btn-topbar" aria-label="Run scan now">
+          <svg viewBox="0 0 24 24" width="16" height="16"><polyline points="23,4 23,10 17,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Scan Now
+        </button>
+      </div>
+    </nav>
+
+    <!-- Summary Row -->
+    <section class="summary-strip">
+      <div class="stat-card" id="stat-total">
+        <div class="stat-value">–</div>
+        <div class="stat-label">Extensions</div>
+      </div>
+      <div class="stat-card green" id="stat-safe">
+        <div class="stat-value">–</div>
+        <div class="stat-label">Safe</div>
+      </div>
+      <div class="stat-card yellow" id="stat-warning">
+        <div class="stat-value">–</div>
+        <div class="stat-label">Warning</div>
+      </div>
+      <div class="stat-card red" id="stat-danger">
+        <div class="stat-value">–</div>
+        <div class="stat-label">Danger</div>
+      </div>
+      <div class="stat-card blue" id="stat-alerts">
+        <div class="stat-value">–</div>
+        <div class="stat-label">Active Alerts</div>
+      </div>
+    </section>
+
+    <!-- Main Content Grid -->
+    <main class="main-grid">
+      <!-- Left: Threat Map -->
+      <section class="panel threat-map-panel">
+        <div class="panel-header">
+          <h2>Threat Map</h2>
+          <span class="panel-subtitle">Real-time extension network connections</span>
+        </div>
+        <canvas id="threat-map" width="800" height="500"></canvas>
+        <div id="map-tooltip" class="map-tooltip hidden"></div>
+      </section>
+
+      <!-- Right: Extensions + Alerts -->
+      <aside class="sidebar">
+        <!-- Alerts Panel -->
+        <section class="panel alerts-panel">
+          <div class="panel-header">
+            <h2>Active Alerts</h2>
+            <button id="btn-clear-alerts" class="btn-sm" aria-label="Dismiss all alerts">Clear All</button>
+          </div>
+          <div id="dash-alerts" class="dash-alerts">
+            <div class="empty-state">No active alerts</div>
+          </div>
+        </section>
+
+        <!-- Extensions Panel -->
+        <section class="panel ext-panel">
+          <div class="panel-header">
+            <h2>Extensions</h2>
+          </div>
+          <div id="dash-extensions" class="dash-extensions">
+            <div class="loading-text">Scanning extensions...</div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Extension Detail Modal -->
+    <div id="ext-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-content">
+        <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
