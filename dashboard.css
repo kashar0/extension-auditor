@@ -279,6 +279,7 @@ body {
 
 .dash-alert {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 8px;
   padding: 8px 10px;
@@ -297,6 +298,19 @@ body {
 
 .dash-alert-text { flex: 1; color: var(--text-secondary); }
 .dash-alert-time { font-size: 10px; color: var(--text-dim); white-space: nowrap; }
+
+.dash-alert-explain {
+  flex-basis: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+.dash-alert-explain strong { color: var(--text-secondary); }
 
 /* ─── Extensions List ────────────────────────────────────────────── */
 .ext-panel {

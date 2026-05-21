@@ -3,6 +3,8 @@
  * Renders the threat network map (canvas) and detailed extension info.
  */
 
+import { explainAlert } from './utils/explain.js';
+
 let appData = null;
 let mapNodes = [];
 let mapEdges = [];
@@ -17,6 +19,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     render(appData);
     initThreatMap(appData);
     bindActions();
+    document.getElementById('version-badge').textContent = 'v' + chrome.runtime.getManifest().version;
     document.getElementById('last-scan').textContent = `Last scan: ${formatTime(Date.now())}`;
   } catch (err) {
     console.error('[Dashboard] Init error:', err);
@@ -69,9 +72,15 @@ function renderAlerts(alerts) {
     const el = document.createElement('div');
     el.className = `dash-alert ${alert.severity}`;
     const ago = timeAgo(alert.timestamp);
+    const explain = explainAlert(alert.type);
     el.innerHTML = `
       <span class="dash-alert-text">${esc(alert.message)}</span>
       <span class="dash-alert-time">${ago}</span>
+      ${explain ? `<div class="dash-alert-explain">
+        <strong>What:</strong> ${esc(explain.what)}<br>
+        <strong>Why it matters:</strong> ${esc(explain.why)}<br>
+        <strong>Recommended:</strong> ${esc(explain.action)}
+      </div>` : ''}
     `;
     container.appendChild(el);
   }
@@ -135,7 +144,7 @@ async function openExtensionDetail(ext) {
 
   body.innerHTML = `
     <h3 class="modal-title">${esc(ext.name)}</h3>
-    <p class="modal-version">v${esc(ext.version)} · ${ext.enabled ? 'Enabled' : 'Disabled'} · Risk: <strong style="color:var(--${risk === 'safe' ? 'green' : risk === 'warning' ? 'yellow' : 'red'})">${risk.toUpperCase()}</strong></p>
+    <p class="modal-version">v${esc(ext.version)} · ${ext.enabled ? 'Enabled' : 'Disabled'}${ext.muted ? ' · 🔕 Muted' : ''} · Risk: <strong style="color:var(--${risk === 'safe' ? 'green' : risk === 'warning' ? 'yellow' : 'red'})">${risk.toUpperCase()}</strong> · Score: ${ext.analysis?.riskScore ?? 0}/100</p>
 
     <div class="modal-section">
       <div class="modal-section-title">Permissions (${(ext.permissions || []).length})</div>
@@ -471,6 +480,7 @@ function animateGraph(ctx, W, H, canvas) {
 
 function bindActions() {
   document.getElementById('btn-scan').addEventListener('click', refresh);
+  document.getElementById('btn-export').addEventListener('click', exportReport);
   document.getElementById('modal-close').addEventListener('click', closeModal);
   document.getElementById('ext-modal').addEventListener('click', (e) => {
     if (e.target.id === 'ext-modal') closeModal();
@@ -495,6 +505,52 @@ async function refresh() {
   } catch (e) {
     console.error('[Dashboard] Refresh error:', e);
   }
+}
+
+// ─── Export Report ──────────────────────────────────────────────────────────
+
+function exportReport() {
+  if (!appData) return;
+
+  const report = {
+    tool: 'Extension Auditor',
+    version: chrome.runtime.getManifest().version,
+    generatedAt: new Date().toISOString(),
+    summary: appData.summary,
+    extensions: (appData.extensions || []).map(e => ({
+      id: e.id,
+      name: e.name,
+      version: e.version,
+      enabled: e.enabled,
+      muted: e.muted,
+      installType: e.installType,
+      riskLevel: e.analysis?.riskLevel,
+      riskScore: e.analysis?.riskScore,
+      permissions: e.permissions,
+      hostPermissions: e.hostPermissions,
+      domainsContacted: e.analysis?.stats?.domains,
+      newDomains: e.analysis?.stats?.newDomainsList,
+      knownBadHits: e.analysis?.stats?.knownBad,
+      topDomains: e.analysis?.stats?.topDomains,
+    })),
+    activeAlerts: (appData.alerts || []).map(a => ({
+      extension: a.extensionName,
+      type: a.type,
+      severity: a.severity,
+      message: a.message,
+      timestamp: new Date(a.timestamp).toISOString(),
+    })),
+  };
+
+  const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `extension-auditor-report-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // ─── Utilities ──────────────────────────────────────────────────────────────

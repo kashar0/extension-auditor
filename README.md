@@ -1,6 +1,6 @@
 # The Extension Auditor
 
-Chrome extensions can be sold, hijacked, or silently updated to do things they never used to do. Most users have no idea when this happens. The Extension Auditor watches every extension installed in your browser in real time and alerts you the moment something looks wrong.
+Chrome extensions can be sold, hijacked, or silently updated to do things they never used to do. Most users have no idea when this happens. The Extension Auditor watches every extension installed in your browser and alerts you when something looks wrong.
 
 ## Why this exists
 
@@ -8,36 +8,69 @@ There have been many documented cases of popular Chrome extensions being bought 
 
 ## What it detects
 
-It monitors network traffic made by each of your extensions and scores it against a learned baseline. When an extension that normally only talks to two or three known servers suddenly starts making POST requests to a domain you have never seen before, that gets flagged. Suspicious domain patterns are weighted more heavily than requests to known CDNs and infrastructure.
-
-It tracks permission changes across extension updates. If an extension silently gains access to your clipboard or your browsing history after an update, you will see an alert.
-
-It monitors ownership and publisher metadata so you can know if an extension you have trusted for years has changed hands.
+- **Behavioral drift** — monitors the network traffic each extension makes and scores it against a learned baseline. An extension that normally talks to two or three known servers suddenly POSTing to an unknown domain gets flagged.
+- **Permission changes** — alerts when an extension gains or loses API permissions across an update.
+- **Host-access changes** — alerts when the set of websites an extension can read or modify changes (e.g. silently widening to all sites).
+- **Data-exfiltration signal** — flags unusually large request *uploads* to brand-new domains.
+- **Ownership signals** — heuristic checks on publisher-facing metadata (name, homepage, update URL, large version jumps). Chrome exposes no true developer-identity field, so these are heuristics, not proof of a sale.
+- **Blocklist hits** — flags any extension that contacts a domain on your imported threat blocklist.
 
 ## How the risk scoring works
 
-Every network request made by an extension is scored on a scale from 0 to 10. A request to a new domain that was not in the baseline adds 3 points. If the domain looks suspicious based on pattern matching (unusual TLDs, raw IP addresses, long random subdomains) another 3 points are added. A POST request to a new domain adds 2 more. Large payloads over 50KB (potential data exfiltration) add 2 points. High burst frequency, meaning more than 10 requests to the same domain in 60 seconds, adds another 2. Requests to known safe infrastructure like googleapis.com, cloudflare.com, and github.com get a 2-point deduction.
+Every extension request is scored 0–10:
 
-A maximum score of 3 or above triggers a warning. A score of 7 or above is a danger alert.
+| Signal | Points |
+|--------|--------|
+| Domain on your blocklist | +6 |
+| New domain (not in baseline) | +3 |
+| Suspicious domain pattern (odd TLD, raw IP, random subdomain, tunnel host) | +3 |
+| POST to a new domain | +2 |
+| Large upload (>50 KB) | +2 |
+| Burst (>10 requests to one domain in 60s) | +2 |
+| Recognised infrastructure / CDN | −2 |
+| Recognised analytics / ads domain | −1 |
+
+A request scoring 3+ is a warning; 7+ is a danger alert.
+
+Each extension also gets a holistic **0–100 risk score** combining behavior, high-risk permissions, host breadth, domain novelty, and blocklist hits — shown in the popup and dashboard.
 
 ## The dashboard
 
-The popup shows a shield that turns yellow for warnings and red for detected threats. Each installed extension is listed with a color-coded status dot, its permission count, number of unique domains it has contacted, and its version. You can disable or re-enable extensions directly from the popup without going to chrome://extensions.
+The popup shows a shield (yellow for warnings, red for threats), per-extension status dots, risk score, permission count, domains contacted, and version. You can enable/disable or **mute** extensions directly. Muted extensions stop producing alerts.
 
-The full dashboard gives you a deeper view including the top domains each extension has contacted, the baseline collection progress, and the full alert history with dismiss controls.
+The full dashboard adds a live threat map, top domains per extension (tagged analytics / ads / infra / unknown / malicious), plain-language explanations on every alert, and a **JSON report export** for IT/security teams.
 
 ## Baseline collection
 
-When you first install the extension it spends a configurable period learning what normal behavior looks like for each of your extensions. This baseline period is what makes the anomaly detection meaningful. You can monitor baseline collection progress from the popup.
+On install the auditor spends a configurable period (default 48h) learning normal behavior for each extension. Anomaly detection only runs after the baseline completes.
+
+**Limitation:** an extension already malicious *during* the baseline window will have its bad domains learned as normal. Reset baselines from the options page if you suspect this.
+
+## Threat blocklist
+
+The options page has a local threat blocklist — paste known-bad domains, one per line. Any extension contacting one is flagged immediately. The list is stored on your device only.
+
+## Behavioral signal log
+
+The "Behavioral Signal Log" (formerly "community feed") records anonymized, domain-only sightings of new-domain contacts. **In this release it is entirely device-local — there is no server and no data leaves your machine.** A future release may aggregate these into a real community feed; until then it is a local log.
 
 ## How to install
 
-Clone or download this repo, open Chrome and go to chrome://extensions, turn on Developer Mode, click Load unpacked, and select this folder. You can also open the options page to configure the baseline collection duration and alert thresholds.
+Clone or download this repo, open `chrome://extensions`, turn on Developer Mode, click **Load unpacked**, and select this folder. Open the options page to configure baseline duration, alert thresholds, and the blocklist.
 
 ## Permissions
 
-The management permission lets it read metadata about your installed extensions. webRequest lets it intercept and log outgoing network requests. storage is used to keep the traffic logs, baselines, and alert history. alarms runs the scheduled periodic integrity checks. notifications delivers alerts when something needs your attention. The host permission for all URLs is required to intercept requests going to any domain, which is necessary for the network monitoring to work.
+- `management` — read metadata about installed extensions.
+- `webRequest` — observe (not block) outgoing network requests. No `webRequestBlocking`; the auditor never modifies traffic.
+- `storage` — keep baselines, traffic logs, alerts, config.
+- `alarms` — scheduled periodic checks.
+- `notifications` — deliver alerts.
+- `host_permissions: <all_urls>` — required to observe requests to any domain.
 
 ## Built with
 
-Manifest V3, modular ES6 JavaScript, and Chrome's webRequest, management, storage, alarms, and notifications APIs.
+Manifest V3, modular ES6 JavaScript, Chrome `webRequest` / `management` / `storage` / `alarms` / `notifications` APIs. No backend, no external services.
+
+## Version
+
+1.1.0 — correctness pass (atomic storage, real upload-size exfil detection, Public Suffix List, alert dedup, host-permission monitoring), plus risk scoring, domain classification, mute, blocklist, alert explanations, and report export.

@@ -21,6 +21,10 @@
       </div>
       <div class="topbar-right">
         <span id="last-scan" class="scan-time">Last scan: –</span>
+        <button id="btn-export" class="btn-topbar" aria-label="Export audit report as JSON">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Export
+        </button>
         <button id="btn-scan" class="btn-topbar" aria-label="Run scan now">
           <svg viewBox="0 0 24 24" width="16" height="16"><polyline points="23,4 23,10 17,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           Scan Now
@@ -98,6 +102,6 @@
     </div>
   </div>
 
-  <script src="dashboard.js"></script>
+  <script type="module" src="dashboard.js"></script>
 </body>
 </html>

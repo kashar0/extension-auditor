@@ -8,6 +8,7 @@ async function init() {
   try {
     const data = await sendMessage({ action: 'getStatus' });
     loadConfig(data.config);
+    await loadBlocklist();
 
     // Load feed status if opted in
     if (data.config.communityFeedOptIn) {
@@ -76,13 +77,29 @@ async function saveSettings() {
     };
 
     await sendMessage({ action: 'updateConfig', config });
-    showBanner('Settings saved successfully.', 'success');
+
+    const blocklist = document.getElementById('opt-blocklist').value
+      .split('\n')
+      .map(d => d.trim().toLowerCase())
+      .filter(Boolean);
+    const res = await sendMessage({ action: 'setBlocklist', blocklist });
+
+    showBanner(`Settings saved. Blocklist: ${res.count ?? blocklist.length} domain(s).`, 'success');
   } catch (e) {
     console.error('[Options] Save error:', e);
     showBanner('Failed to save settings.', 'error');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Save Settings';
+  }
+}
+
+async function loadBlocklist() {
+  try {
+    const res = await sendMessage({ action: 'getBlocklist' });
+    document.getElementById('opt-blocklist').value = (res.blocklist || []).join('\n');
+  } catch (e) {
+    console.error('[Options] Blocklist load error:', e);
   }
 }
 

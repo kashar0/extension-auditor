@@ -370,6 +370,23 @@ h1 {
   border-color: var(--red-border);
 }
 
+.ext-mute {
+  background: none;
+  border: none;
+  font-size: 12px;
+  line-height: 1;
+  padding: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.6;
+  transition: opacity var(--transition);
+}
+
+.ext-mute:hover { opacity: 1; }
+
+.ext-item.muted { opacity: 0.55; }
+.ext-item.muted .ext-status { animation: none; }
+
 /* ─── Footer ─────────────────────────────────────────────────────── */
 .footer {
   display: flex;

@@ -6,10 +6,15 @@
 document.addEventListener('DOMContentLoaded', init);
 
 async function init() {
+  bindStaticActions(); // bound once — never re-bound on refresh
+  await load();
+}
+
+async function load() {
   try {
     const data = await sendMessage({ action: 'getStatus' });
     renderStatus(data);
-    bindActions(data);
+    bindDynamicActions();
   } catch (err) {
     console.error('[Auditor Popup] Init error:', err);
     document.getElementById('status-text').textContent = 'Error loading data';
@@ -100,7 +105,6 @@ function renderStatus(data) {
     return;
   }
 
-  // Sort: danger first, then warning, then safe
   const order = { danger: 0, warning: 1, safe: 2 };
   const sorted = [...extensions].sort((a, b) =>
     (order[a.analysis.riskLevel] ?? 3) - (order[b.analysis.riskLevel] ?? 3)
@@ -111,19 +115,22 @@ function renderStatus(data) {
     const domainCount = ext.analysis?.stats?.domains || 0;
     const permCount = ext.permissions?.length || 0;
     const risk = ext.analysis?.riskLevel || 'safe';
+    const riskScore = ext.analysis?.riskScore ?? 0;
     const isEnabled = ext.enabled;
+    const muted = ext.muted;
 
     const el = document.createElement('div');
-    el.className = 'ext-item';
+    el.className = 'ext-item' + (muted ? ' muted' : '');
     el.innerHTML = `
       <div class="ext-icon">
         ${iconUrl ? `<img src="${escapeHtml(iconUrl)}" alt="">` : `<svg viewBox="0 0 24 24" width="18" height="18"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="var(--text-dim)" stroke-width="1.5"/></svg>`}
       </div>
       <div class="ext-info">
         <div class="ext-name">${escapeHtml(ext.name)}</div>
-        <div class="ext-meta">${permCount} perms · ${domainCount} domain${domainCount !== 1 ? 's' : ''} · v${escapeHtml(ext.version)}</div>
+        <div class="ext-meta">risk ${riskScore} · ${permCount} perms · ${domainCount} domain${domainCount !== 1 ? 's' : ''} · v${escapeHtml(ext.version)}</div>
       </div>
-      <span class="ext-status ${risk}" title="${risk}"></span>
+      <span class="ext-status ${risk}" title="${risk} — risk score ${riskScore}/100"></span>
+      <button class="ext-mute" data-ext-id="${ext.id}" data-action="${muted ? 'unmute' : 'mute'}" title="${muted ? 'Muted — click to unmute alerts' : 'Mute alerts for this extension'}" aria-label="${muted ? 'Unmute' : 'Mute'} ${escapeHtml(ext.name)}">${muted ? '🔕' : '🔔'}</button>
       ${isEnabled && ext.mayDisable
         ? `<button class="ext-action disable" data-ext-id="${ext.id}" data-action="disable" aria-label="Disable ${escapeHtml(ext.name)}">Disable</button>`
         : !isEnabled
@@ -135,22 +142,19 @@ function renderStatus(data) {
   }
 }
 
-function bindActions(data) {
-  // Dashboard button
+/** Static elements — bound exactly once at startup. */
+function bindStaticActions() {
   document.getElementById('btn-dashboard').addEventListener('click', () => {
     sendMessage({ action: 'openDashboard' });
     window.close();
   });
 
-  // Refresh button
   document.getElementById('btn-refresh').addEventListener('click', async () => {
     const btn = document.getElementById('btn-refresh');
     btn.disabled = true;
     btn.style.opacity = '0.5';
     try {
-      const freshData = await sendMessage({ action: 'getStatus' });
-      renderStatus(freshData);
-      bindActions(freshData);
+      await load();
     } catch (e) {
       console.error(e);
     } finally {
@@ -158,8 +162,10 @@ function bindActions(data) {
       btn.style.opacity = '1';
     }
   });
+}
 
-  // Extension toggle buttons
+/** Per-row elements — re-bound after every render (fresh nodes each time). */
+function bindDynamicActions() {
   document.querySelectorAll('.ext-action').forEach(btn => {
     btn.addEventListener('click', async () => {
       const extId = btn.dataset.extId;
@@ -168,9 +174,7 @@ function bindActions(data) {
       btn.textContent = '...';
       try {
         await sendMessage({ action, extensionId: extId });
-        const freshData = await sendMessage({ action: 'getStatus' });
-        renderStatus(freshData);
-        bindActions(freshData);
+        await load();
       } catch (e) {
         console.error(e);
         btn.disabled = false;
@@ -179,15 +183,27 @@ function bindActions(data) {
     });
   });
 
-  // Alert dismiss buttons
+  document.querySelectorAll('.ext-mute').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const extId = btn.dataset.extId;
+      const muted = btn.dataset.action === 'mute';
+      btn.disabled = true;
+      try {
+        await sendMessage({ action: 'setMuted', extensionId: extId, muted });
+        await load();
+      } catch (e) {
+        console.error(e);
+        btn.disabled = false;
+      }
+    });
+  });
+
   document.querySelectorAll('.alert-dismiss').forEach(btn => {
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const alertId = btn.dataset.alertId;
       await sendMessage({ action: 'dismissAlert', alertId });
-      const freshData = await sendMessage({ action: 'getStatus' });
-      renderStatus(freshData);
-      bindActions(freshData);
+      await load();
     });
   });
 }

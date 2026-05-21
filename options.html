@@ -345,16 +345,32 @@
       </div>
     </div>
 
-    <!-- Community Feed -->
+    <!-- Threat Blocklist -->
     <div class="settings-section">
       <div class="section-header">
-        <h2>Community Threat Feed</h2>
-        <p>Share anonymized behavioral signals to help protect all users</p>
+        <h2>Threat Blocklist</h2>
+        <p>Known-bad domains — any extension contacting one is flagged immediately</p>
+      </div>
+      <div style="padding:14px 20px;">
+        <textarea id="opt-blocklist" rows="6"
+          placeholder="exfil-host.example&#10;malicious-tracker.example"
+          style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg-elevated);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.6;resize:vertical;"></textarea>
+        <div style="margin-top:8px;font-size:11px;color:var(--text-dim);">
+          One root domain per line. Stored locally on this device — saved with Save Settings.
+        </div>
+      </div>
+    </div>
+
+    <!-- Behavioral Signal Log -->
+    <div class="settings-section">
+      <div class="section-header">
+        <h2>Behavioral Signal Log</h2>
+        <p>Local log of new-domain sightings (MVP — runs entirely on this device, no server)</p>
       </div>
       <div class="setting-row">
         <div class="setting-info">
-          <div class="setting-label">Opt In to Community Feed</div>
-          <div class="setting-desc">Share anonymized domain-only signals (never URLs, content, or identity). Get fleet-wide early warnings.</div>
+          <div class="setting-label">Record Behavioral Signals</div>
+          <div class="setting-desc">Log anonymized domain-only sightings locally. A future release may aggregate these into a real community feed; today it is device-local only.</div>
         </div>
         <label class="toggle">
           <input type="checkbox" id="opt-feed">
